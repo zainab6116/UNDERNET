@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const routes = require('./routes');
@@ -21,9 +23,19 @@ app.use(sessionConfig);
 
 app.use('/api/v1', routes);
 
-app.get('/', (req, res) => {
-    res.send('UNDERNET server is running!');
-});
+// If the frontend has been built, serve it from this same server.
+const distDir = path.join(__dirname, '../../frontend/dist');
+
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+    app.use(express.static(distDir));
+    app.get(/^\/(?!api\/).*/, (req, res) => {
+        res.sendFile(path.join(distDir, 'index.html'));
+    });
+} else {
+    app.get('/', (req, res) => {
+        res.send('UNDERNET server is running!');
+    });
+}
 
 app.use(notFound);
 app.use(errorHandler);
