@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import { useState } from 'react';
@@ -28,6 +29,7 @@ export default function TimelineTab({ investigationId, canContribute }) {
 
   const events = [...(data?.events || [])].sort((a, b) => new Date(a.occurred_at) - new Date(b.occurred_at));
 
+  const pg = usePagination(events, 10, '');
   return (
     <>
       {canContribute && (
@@ -67,7 +69,7 @@ export default function TimelineTab({ investigationId, canContribute }) {
           {remove.error && <div className="error">{remove.error.message}</div>}
           {!isLoading && !error && events.length === 0 && <EmptyState icon="clock" title="No events yet" text="Place events in order and cite evidence for each one." actionLabel={canContribute ? 'Add an event' : undefined} />}
           <div className="spine">
-            {events.map((ev) => (
+            {pg.slice.map((ev) => (
               <div key={ev.id} className={`ev ${ev.date_is_approximate ? 'approx' : ''}`}>
                 <span className="dt">{new Date(ev.occurred_at).toLocaleDateString()}{ev.date_is_approximate ? ' ~' : ''}</span>
                 <div className="row-title">{ev.title}</div>
@@ -84,6 +86,7 @@ export default function TimelineTab({ investigationId, canContribute }) {
               </div>
             ))}
           </div>
+          <Pagination pg={pg} />
         </div>
       </div>
     </>

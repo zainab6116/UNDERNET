@@ -27,6 +27,28 @@ function findPath(from, to, edges) {
   return [];
 }
 
+// Put connected entities next to each other on the circle so fewer lines cross.
+function orderNodes(nodes, edges) {
+  const adj = {};
+  nodes.forEach((n) => { adj[n.id] = new Set(); });
+  edges.forEach((e) => {
+    if (adj[e.from_entity_id] && adj[e.to_entity_id]) { adj[e.from_entity_id].add(e.to_entity_id); adj[e.to_entity_id].add(e.from_entity_id); }
+  });
+  const deg = (id) => adj[id].size;
+  const left = new Set(nodes.map((n) => n.id));
+  const out = [];
+  while (left.size) {
+    let cur = [...left].sort((a, b) => deg(b) - deg(a))[0];
+    while (cur) {
+      left.delete(cur);
+      out.push(cur);
+      cur = [...adj[cur]].filter((id) => left.has(id)).sort((a, b) => deg(b) - deg(a))[0];
+    }
+  }
+  return out.map((id) => nodes.find((n) => n.id === id));
+}
+const short = (s = '') => (s.length > 26 ? `${s.slice(0, 25)}…` : s);
+
 const TYPES = ['person', 'organization', 'event', 'location', 'other'];
 const COL = { person: '#e4dfd0', organization: '#e6b86b', event: '#73c9a4', location: '#87aef4', other: '#8494a9' };
 
@@ -35,6 +57,8 @@ export default function ConnectionsTab({ investigationId, canContribute }) {
   const base = `/investigations/${investigationId}`;
   const key = ['graph', investigationId];
   const [sel, setSel] = useState(null);
+  const [hovNode, setHovNode] = useState(null);
+  const [hovEdge, setHovEdge] = useState(null);
   const [pf, setPf] = useState({ from: '', to: '' });
   const [ent, setEnt] = useState({ name: '', entityType: 'person' });
   const [rel, setRel] = useState({ fromEntityId: '', toEntityId: '', relationshipType: '', evidenceIds: [] });
@@ -47,16 +71,56 @@ export default function ConnectionsTab({ investigationId, canContribute }) {
   const nodes = g.data?.graph?.nodes || [];
   const edges = g.data?.graph?.edges || [];
   const pos = {};
-  nodes.forEach((n, i) => {
-    const a = (2 * Math.PI * i) / Math.max(nodes.length, 1) - Math.PI / 2;
-    pos[n.id] = { x: 300 + 190 * Math.cos(a), y: 170 + 115 * Math.sin(a) };
+  const R = nodes.length <= 4 ? 140 : nodes.length <= 8 ? 175 : 205;
+  orderNodes(nodes, edges).forEach((n, i, arr) => {
+    const a = (2 * Math.PI * i) / Math.max(arr.length, 1) - Math.PI / 2;
+    pos[n.id] = { x: 380 + R * Math.cos(a), y: 250 + R * Math.sin(a), a };
   });
+  const focus = hovNode || sel;
+  const touches = (e, id) => e.from_entity_id === id || e.to_entity_id === id;
+  const near = new Set();
+  if (focus) edges.forEach((e) => { if (touches(e, focus)) { near.add(e.from_entity_id); near.add(e.to_entity_id); } });
   const nameOf = (id) => nodes.find((x) => x.id === id)?.name;
   const node = nodes.find((x) => x.id === sel);
   const route = findPath(pf.from, pf.to, edges);
   const onPath = new Set((route || []).map((h) => h.edge.id));
   const weak = (route || []).filter((h) => h.edge.status !== 'evidence_linked').length;
   const rels = edges.filter((e) => e.from_entity_id === sel || e.to_entity_id === sel);
+
+  // Place every relationship label so that none overlaps another label, a node or a node name.
+  const boxes = [];
+  const hit = (b) => boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  nodes.forEach((n) => {
+    const q = pos[n.id]; if (!q) return;
+    const c = Math.cos(q.a), sn = Math.sin(q.a);
+    const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle';
+    const w = short(n.name).length * 6.8 + 4;
+    const r = n.id === sel ? 15 : 11;
+    const lx = anchor === 'middle' ? q.x - w / 2 : anchor === 'start' ? q.x + r + 9 : q.x - r - 9 - w;
+    const ly = anchor === 'middle' ? (sn > 0 ? q.y + r + 5 : q.y - r - 17) : q.y - 8;
+    boxes.push({ x: q.x - r - 3, y: q.y - r - 3, w: 2 * r + 6, h: 2 * r + 6 }, { x: lx, y: ly, w, h: 16 });
+  });
+  const labelAt = {};
+  const lblEdges = edges.filter((e) => pos[e.from_entity_id] && pos[e.to_entity_id]);
+  const isLit = (e) => onPath.has(e.id) || hovEdge === e.id || (focus && touches(e, focus));
+  [...lblEdges].sort((x, y) => Number(isLit(y)) - Number(isLit(x))).forEach((e) => {
+    const a = pos[e.from_entity_id], b = pos[e.to_entity_id];
+    const w = e.relationship_type.length * 5.9 + 8, h = 15;
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    let best = null;
+    for (const t of [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75]) {
+      for (const off of [0, 11, -11, 20, -20]) {
+        const cx = a.x + dx * t + nx * off, cy = a.y + dy * t + ny * off;
+        const bx = { x: cx - w / 2, y: cy - h / 2, w, h };
+        if (!hit(bx)) { best = { cx, cy, bx }; break; }
+      }
+      if (best) break;
+    }
+    if (!best) { const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; best = { cx, cy, bx: { x: cx - w / 2, y: cy - h / 2, w, h } }; }
+    boxes.push(best.bx);
+    labelAt[e.id] = best;
+  });
 
   return (
     <div className="split">
@@ -71,25 +135,48 @@ export default function ConnectionsTab({ investigationId, canContribute }) {
           {!g.isLoading && !g.error && nodes.length === 0 && <EmptyState icon="link" tone="info" title="No entities yet" text="Add people, organizations or places, then link them together." actionLabel={canContribute ? 'Add the first entity' : undefined} />}
           {nodes.length > 0 && (
             <div className="graph">
-              <svg viewBox="0 0 600 340">
+              <svg viewBox="0 0 760 500" onMouseLeave={() => { setHovNode(null); setHovEdge(null); }}>
                 {edges.map((e) => {
                   const a = pos[e.from_entity_id], b = pos[e.to_entity_id];
                   if (!a || !b) return null;
                   const ok = e.status === 'evidence_linked';
+                  const lit = onPath.has(e.id) || hovEdge === e.id || (focus && touches(e, focus));
+                  const dim = focus && !lit;
                   return (
-                    <g key={e.id}>
+                    <g key={e.id} opacity={dim ? 0.15 : 1} style={{ transition: 'opacity .15s' }}>
                       {onPath.has(e.id) && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#e4dfd0" strokeWidth="7" opacity=".28" strokeLinecap="round" />}
-                      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={ok ? '#73c9a4' : '#e6b86b'} strokeWidth="1.5" strokeDasharray={ok ? undefined : '6 5'} />
-                      <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 5} textAnchor="middle" fill="#8494a9" fontSize="10">{e.relationship_type}</text>
+                      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={ok ? '#73c9a4' : '#e6b86b'} strokeWidth={lit ? 2.2 : 1.5} strokeDasharray={ok ? undefined : '6 5'} />
+                      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth="14" onMouseEnter={() => setHovEdge(e.id)} onMouseLeave={() => setHovEdge(null)} />
                     </g>
                   );
                 })}
-                {nodes.map((n) => (
-                  <g key={n.id} className="gnode" tabIndex={0} onClick={() => setSel(n.id)} onKeyDown={(ev) => ev.key === 'Enter' && setSel(n.id)}>
-                    <circle cx={pos[n.id].x} cy={pos[n.id].y} r={n.id === sel ? 15 : 11} fill={COL[n.entity_type] || COL.other} />
-                    <text x={pos[n.id].x} y={pos[n.id].y + 27} textAnchor="middle" fill="#e8eef6" fontSize="11">{n.name}</text>
-                  </g>
-                ))}
+                {lblEdges.map((e) => {
+                  const p = labelAt[e.id]; if (!p) return null;
+                  const lit = isLit(e);
+                  const dim = focus && !lit;
+                  return (
+                    <text key={`l${e.id}`} x={p.cx} y={p.cy + 3.5} textAnchor="middle" fill={lit ? '#f0c75e' : '#9aa6b6'} fontSize="10.5" stroke="#0f0f12" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" pointerEvents="none" opacity={dim ? 0.2 : 1} style={{ transition: 'opacity .15s' }}>{e.relationship_type}</text>
+                  );
+                })}
+                {nodes.map((n) => {
+                  const q = pos[n.id];
+                  const c = Math.cos(q.a), sn = Math.sin(q.a);
+                  const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle';
+                  const r = n.id === sel ? 15 : 11;
+                  const lx = q.x + (anchor === 'middle' ? 0 : (r + 9) * Math.sign(c));
+                  const ly = anchor === 'middle' ? q.y + (sn > 0 ? r + 17 : -(r + 8)) : q.y + 4;
+                  const dim = focus && n.id !== focus && !near.has(n.id);
+                  return (
+                    <g key={n.id} className="gnode" tabIndex={0} opacity={dim ? 0.35 : 1} style={{ transition: 'opacity .15s' }}
+                      onClick={() => setSel(n.id)} onKeyDown={(ev) => ev.key === 'Enter' && setSel(n.id)}
+                      onMouseEnter={() => setHovNode(n.id)} onMouseLeave={() => setHovNode(null)} onFocus={() => setHovNode(n.id)} onBlur={() => setHovNode(null)}>
+                      <title>{n.name}</title>
+                      <circle cx={q.x} cy={q.y} r={r + 8} fill="transparent" />
+                      <circle cx={q.x} cy={q.y} r={r} fill={COL[n.entity_type] || COL.other} />
+                      <text x={lx} y={ly} textAnchor={anchor} fill="#e8eef6" fontSize="12" stroke="#0f0f12" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{short(n.name)}</text>
+                    </g>
+                  );
+                })}
               </svg>
             </div>
           )}

@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import ListToolbar from '../ListToolbar';
@@ -93,6 +94,7 @@ export default function EvidenceTab({ investigationId, canContribute }) {
     && (!needle || [e.title, e.description].filter(Boolean).join(' ').toLowerCase().includes(needle)));
   const sourceName = (id) => (sources.data?.sources || []).find((s) => s.id === id)?.title;
 
+  const pg = usePagination(items, 10, `${q}|${activeView}`);
   return (
     <>
       {canContribute && (
@@ -131,7 +133,7 @@ export default function EvidenceTab({ investigationId, canContribute }) {
         )}
         {all.length > 0 && items.length === 0 && <EmptyState icon="search" title="No matches" text="Try a different search or filter." />}
         <div className="list">
-          {items.map((ev) => (
+          {pg.slice.map((ev) => (
             <div key={ev.id} className="evidence-item">
               <div className="row" style={{ cursor: 'pointer' }} onClick={() => setOpen(open === ev.id ? null : ev.id)}>
                 <div className="row-lead">
@@ -164,6 +166,7 @@ export default function EvidenceTab({ investigationId, canContribute }) {
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
       {inspect && (
         <EvidenceInspector

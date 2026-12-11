@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -37,6 +38,7 @@ export default function MembersTab({ investigationId, canEdit }) {
   const list = members.data?.members || [];
   const err = add.error || change.error || remove.error;
 
+  const pg = usePagination(list, 10, '');
   return (
     <div className="split">
       <div className="panel">
@@ -45,7 +47,7 @@ export default function MembersTab({ investigationId, canEdit }) {
         {members.error && <div className="error pad">{members.error.message}</div>}
         {err && <div className="error pad">{err.message}</div>}
         <div className="list">
-          {list.map((m) => (
+          {pg.slice.map((m) => (
             <div key={m.user_id} className="row">
               <div className="member">
                 <div className="avatar">{(m.email || '?')[0].toUpperCase()}</div>
@@ -69,6 +71,7 @@ export default function MembersTab({ investigationId, canEdit }) {
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
 
       <div className="panel">

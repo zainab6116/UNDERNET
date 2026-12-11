@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../components/Pagination';
 import Loader from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
 import { useState } from 'react';
@@ -26,6 +27,7 @@ export default function OrganizationsPage() {
 
   const orgs = data?.organizations || [];
 
+  const pg = usePagination(orgs, 8, '');
   return (
     <>
       <header className="page-head">
@@ -56,7 +58,7 @@ export default function OrganizationsPage() {
           <EmptyState icon="building" title="No organizations yet" text="Each organization has its own private investigations and team." actionLabel="Create your first organization" />
         )}
         <div className="list">
-          {orgs.map((o) => (
+          {pg.slice.map((o) => (
             <Link key={o.id} to={`/organizations/${o.id}`} className="row">
               <div>
                 <div className="row-title">{o.name}</div>
@@ -66,6 +68,7 @@ export default function OrganizationsPage() {
             </Link>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
     </>
   );

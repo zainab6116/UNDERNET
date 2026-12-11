@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../components/Pagination';
 import Loader from '../components/Spinner';
 import EmptyState from '../components/EmptyState';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -43,6 +44,7 @@ export default function OrganizationPage() {
 
   const investigations = invs.data?.investigations || [];
 
+  const pg = usePagination(investigations, 8, '');
   return (
     <>
       <header className="page-head">
@@ -90,7 +92,7 @@ export default function OrganizationPage() {
           <EmptyState icon="folder" title="No investigations yet" text="Investigations you create or are invited to will appear here." />
         )}
         <div className="list">
-          {investigations.map((i) => (
+          {pg.slice.map((i) => (
             <Link key={i.id} to={`/investigations/${i.id}`} className="row">
               <div>
                 <div className="row-title">{i.title}</div>
@@ -100,6 +102,7 @@ export default function OrganizationPage() {
             </Link>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
 
       <OrgMembers orgId={orgId} myRole={org.data?.organization?.role} />

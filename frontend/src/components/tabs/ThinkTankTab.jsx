@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import { IconBadge } from '../IconBadge';
@@ -71,6 +72,7 @@ export default function ThinkTankTab({ investigationId, canContribute }) {
 
   const items = list.data?.discussions || [];
 
+  const pg = usePagination(items, 8, '');
   return (
     <div className="split">
       <div className="panel">
@@ -94,7 +96,7 @@ export default function ThinkTankTab({ investigationId, canContribute }) {
         {list.error && <div className="error pad">{list.error.message}</div>}
         {!list.isLoading && items.length === 0 && <EmptyState icon="chat" tone="info" title="No discussions yet" text="Start one to share a theory with your team." actionLabel={canContribute ? 'Start a discussion' : undefined} />}
         <div className="list">
-          {items.map((d) => (
+          {pg.slice.map((d) => (
             <div key={d.id} className={`row topic ${openId === d.id ? 'sel' : ''}`} style={{ cursor: 'pointer' }} onClick={() => setOpenId(d.id)}>
               <div className="row-lead">
                 <IconBadge name="chat" tone="info" />
@@ -107,6 +109,7 @@ export default function ThinkTankTab({ investigationId, canContribute }) {
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
 
       <div className="panel">

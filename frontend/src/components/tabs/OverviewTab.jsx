@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import { useQuery } from '@tanstack/react-query';
@@ -14,13 +15,14 @@ const GAPS = [
 ];
 
 export default function OverviewTab({ investigationId, access, onGo }) {
-  const activity = useQuery({ queryKey: ['activity', investigationId], queryFn: () => api.get(`/investigations/${investigationId}/activity?limit=15`) });
+  const activity = useQuery({ queryKey: ['activity', investigationId], queryFn: () => api.get(`/investigations/${investigationId}/activity?limit=50`) });
   const gaps = useQuery({ queryKey: ['gaps', investigationId], queryFn: () => api.get(`/investigations/${investigationId}/gaps`) });
 
   const g = gaps.data?.gaps || {};
   const groups = GAPS.filter((x) => (g[x.key] || []).length > 0);
   const rows = activity.data?.activity || [];
 
+  const pg = usePagination(rows, 6);
   return (
     <div className="content-grid">
       <div className="panel">
@@ -28,7 +30,8 @@ export default function OverviewTab({ investigationId, access, onGo }) {
         {activity.isLoading && <Loader />}
         {activity.error && <div className="error pad">{activity.error.message}</div>}
         {!activity.isLoading && rows.length === 0 && <EmptyState icon="clock" title="No activity yet" text="Changes to this case, like new sources or evidence, will appear here as they happen." />}
-        <ActivityFeed rows={rows} />
+        <ActivityFeed rows={pg.slice} />
+        <Pagination pg={pg} />
       </div>
 
       <div className="right-col">

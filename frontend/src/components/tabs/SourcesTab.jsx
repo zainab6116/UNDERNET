@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import ListToolbar from '../ListToolbar';
@@ -47,6 +48,7 @@ export default function SourcesTab({ investigationId, canContribute }) {
   const shown = sources.filter((s) => (type === 'all' || s.source_type === type)
     && (!needle || [s.title, s.publisher, s.notes, s.url].filter(Boolean).join(' ').toLowerCase().includes(needle)));
 
+  const pg = usePagination(shown, 10, `${q}|${type}`);
   return (
     <>
       {canContribute && (
@@ -92,7 +94,7 @@ export default function SourcesTab({ investigationId, canContribute }) {
         )}
         {sources.length > 0 && shown.length === 0 && <EmptyState icon="search" title="No matches" text="Try a different search or filter." />}
         <div className="list">
-          {shown.map((s) => (
+          {pg.slice.map((s) => (
             <div key={s.id} className="row">
               <div className="row-lead">
                 <IconBadge name={srcIcon(s.source_type)} tone="info" />
@@ -111,6 +113,7 @@ export default function SourcesTab({ investigationId, canContribute }) {
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
     </>
   );

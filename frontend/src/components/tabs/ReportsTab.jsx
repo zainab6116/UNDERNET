@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import { IconBadge } from '../IconBadge';
@@ -31,6 +32,7 @@ export default function ReportsTab({ investigationId, canContribute }) {
   const locked = open?.status === 'finalized';
   const reports = list.data?.reports || [];
 
+  const pg = usePagination(reports, 8, '');
   return (
     <div className="split">
       <div className="panel">
@@ -45,13 +47,14 @@ export default function ReportsTab({ investigationId, canContribute }) {
         {list.isLoading && <Loader />}
         {!list.isLoading && reports.length === 0 && <EmptyState icon="report" title="No reports yet" text="Turn your organised material into a structured report." actionLabel={canContribute ? 'Create a report' : undefined} />}
         <div className="list">
-          {reports.map((r) => (
+          {pg.slice.map((r) => (
             <div key={r.id} className="row" style={{ cursor: 'pointer' }} onClick={() => pick(r)}>
               <div className="row-lead"><IconBadge name="report" tone={r.status === 'finalized' ? 'ok' : 'warn'} /><div className="row-title">{r.title}</div></div>
               <span className={`stamp ${r.status === 'finalized' ? 'st-ok' : 'st-un'}`}>{r.status === 'finalized' ? 'FINAL' : 'DRAFT'}</span>
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
 
       <div className="panel">

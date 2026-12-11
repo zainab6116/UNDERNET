@@ -1,3 +1,4 @@
+import Pagination, { usePagination } from '../Pagination';
 import Loader from '../Spinner';
 import EmptyState from '../EmptyState';
 import { IconBadge } from '../IconBadge';
@@ -69,6 +70,7 @@ export default function ReviewsTab({ investigationId, canContribute }) {
   };
   const list = reviews.data?.reviews || [];
 
+  const pg = usePagination(list, 10, '');
   return (
     <>
       {canContribute && (
@@ -109,7 +111,7 @@ export default function ReviewsTab({ investigationId, canContribute }) {
         {reviews.error && <div className="error pad">{reviews.error.message}</div>}
         {!reviews.isLoading && list.length === 0 && <EmptyState icon="check" tone="ok" title="No reviews yet" text="An approved review is a recorded human decision, not proof." />}
         <div className="list">
-          {list.map((r) => (
+          {pg.slice.map((r) => (
             <div key={r.id} className="evidence-item" style={{ padding: '12px 18px' }}>
               <div className="row" style={{ padding: 0 }}>
                 <div className="row-lead">
@@ -126,6 +128,7 @@ export default function ReviewsTab({ investigationId, canContribute }) {
             </div>
           ))}
         </div>
+        <Pagination pg={pg} />
       </div>
     </>
   );
