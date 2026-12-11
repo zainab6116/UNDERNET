@@ -1,3 +1,6 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import { IconBadge } from '../IconBadge';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -18,7 +21,7 @@ function Thread({ investigationId, id, canContribute }) {
     }
   });
 
-  if (thread.isLoading) return <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>;
+  if (thread.isLoading) return <Loader />;
   if (thread.error) return <div className="error pad">{thread.error.message}</div>;
   const { discussion, posts } = thread.data;
 
@@ -87,15 +90,18 @@ export default function ThinkTankTab({ investigationId, canContribute }) {
             <div><button className="primary" disabled={create.isPending}>Start discussion</button></div>
           </form>
         )}
-        {list.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {list.isLoading && <Loader />}
         {list.error && <div className="error pad">{list.error.message}</div>}
-        {!list.isLoading && items.length === 0 && <div className="pad empty">No discussions yet. Start one to share a theory with your team.</div>}
+        {!list.isLoading && items.length === 0 && <EmptyState icon="chat" tone="info" title="No discussions yet" text="Start one to share a theory with your team." actionLabel={canContribute ? 'Start a discussion' : undefined} />}
         <div className="list">
           {items.map((d) => (
             <div key={d.id} className={`row topic ${openId === d.id ? 'sel' : ''}`} style={{ cursor: 'pointer' }} onClick={() => setOpenId(d.id)}>
-              <div style={{ minWidth: 0 }}>
-                <div className="row-title">{d.title}</div>
-                <div className="row-meta">{d.created_by_email} · last activity {when(d.last_post_at || d.created_at)}</div>
+              <div className="row-lead">
+                <IconBadge name="chat" tone="info" />
+                <div style={{ minWidth: 0 }}>
+                  <div className="row-title">{d.title}</div>
+                  <div className="row-meta">{d.created_by_email} · last activity {when(d.last_post_at || d.created_at)}</div>
+                </div>
               </div>
               <span className="tag">{d.post_count} {d.post_count === 1 ? 'post' : 'posts'}</span>
             </div>

@@ -1,3 +1,4 @@
+import CountUp from './CountUp';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 
@@ -29,7 +30,7 @@ export default function CaseHealth({ investigationId, onGo }) {
         const n = (g[it.key] || []).length;
         return (
           <button key={it.key} className={`health-item ${n === 0 ? 'ok' : 'warn'}`} onClick={() => onGo(it.tab)} title={`Open ${it.tab}`}>
-            <span className="health-n">{n}</span>
+            <span className="health-n"><CountUp value={n} /></span>
             <span className="health-l">{it.label}</span>
           </button>
         );

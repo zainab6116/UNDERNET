@@ -1,3 +1,5 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -60,10 +62,10 @@ export default function TimelineTab({ investigationId, canContribute }) {
           <span className="tag">{events.length}</span>
         </div>
         <div className="pad">
-          {isLoading && <span className="muted">Loading…</span>}
+          {isLoading && <Loader />}
           {error && <div className="error">{error.message}</div>}
           {remove.error && <div className="error">{remove.error.message}</div>}
-          {!isLoading && !error && events.length === 0 && <span className="muted">No events yet.</span>}
+          {!isLoading && !error && events.length === 0 && <EmptyState icon="clock" title="No events yet" text="Place events in order and cite evidence for each one." actionLabel={canContribute ? 'Add an event' : undefined} />}
           <div className="spine">
             {events.map((ev) => (
               <div key={ev.id} className={`ev ${ev.date_is_approximate ? 'approx' : ''}`}>

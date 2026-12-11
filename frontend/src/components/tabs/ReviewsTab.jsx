@@ -1,3 +1,8 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import { IconBadge } from '../IconBadge';
+
+const R_ICON = { approved: ['check', 'ok'], rejected: ['x', 'bad'], pending: ['clock', 'warn'] };
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -100,17 +105,20 @@ export default function ReviewsTab({ investigationId, canContribute }) {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Review record</h2><span className="tag">{list.length}</span></div>
-        {reviews.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {reviews.isLoading && <Loader />}
         {reviews.error && <div className="error pad">{reviews.error.message}</div>}
-        {!reviews.isLoading && list.length === 0 && <div className="pad empty">No reviews yet. An approved review is a recorded human decision, not proof.</div>}
+        {!reviews.isLoading && list.length === 0 && <EmptyState icon="check" tone="ok" title="No reviews yet" text="An approved review is a recorded human decision, not proof." />}
         <div className="list">
           {list.map((r) => (
             <div key={r.id} className="evidence-item" style={{ padding: '12px 18px' }}>
               <div className="row" style={{ padding: 0 }}>
+                <div className="row-lead">
+                <IconBadge name={(R_ICON[r.status] || ['dot', 'neutral'])[0]} tone={(R_ICON[r.status] || ['dot', 'neutral'])[1]} />
                 <div style={{ minWidth: 0 }}>
                   <div className="row-title">{r.target_type.replace('_', ' ')}: {r.target_type === target.type ? nameOf(r.target_id) : r.target_id.slice(0, 8)}</div>
                   <div className="row-meta">Reviewer: {r.reviewer_email}{r.reviewed_at ? ` · ${new Date(r.reviewed_at).toLocaleDateString()}` : ''}</div>
                   {r.comments && <div className="row-meta">“{r.comments}”</div>}
+                </div>
                 </div>
                 <span className={`stamp ${STAMP[r.status]}`}>{LABEL[r.status]}</span>
               </div>

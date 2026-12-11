@@ -1,27 +1,71 @@
+import Loader from './Spinner';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
-import { modKey } from '../lib/ui';
 
-const HUES = ['#e4dfd0', '#e6b86b', '#73c9a4', '#87aef4', '#c9a0e6', '#e19a8a'];
-const hue = (s = '') => HUES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+const Chevron = () => (
+  <svg className="chev-down" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+);
 
-const BuildingIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" /><path d="M14 10h5a1 1 0 0 1 1 1v10" /><path d="M8 8h2M8 12h2M8 16h2M17 14h1M17 18h1" /><path d="M3 21h18" />
-  </svg>
-);
-const CheckIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="9" />
-  </svg>
-);
+// Closes a popup on outside click or Escape.
+function usePopup() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return { open, setOpen, ref };
+}
+
+function OrgMenu({ orgs, loading }) {
+  const { open, setOpen, ref } = usePopup();
+  return (
+    <div className="popwrap" ref={ref}>
+      <button className="nav-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Your organizations <Chevron />
+      </button>
+      {open && (
+        <div className="menu menu-left" role="menu">
+          {loading && <div className="menu-note"><Loader inline /></div>}
+          {!loading && orgs.length === 0 && <div className="menu-note">None yet</div>}
+          {orgs.map((o) => (
+            <NavLink key={o.id} to={`/organizations/${o.id}`} role="menuitem" className="menu-link" onClick={() => setOpen(false)}>
+              <span className="org-dot">{(o.name || '?')[0].toUpperCase()}</span>
+              <span className="org-name">{o.name}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UserMenu({ email, onLogout }) {
+  const { open, setOpen, ref } = usePopup();
+  return (
+    <div className="popwrap" ref={ref}>
+      <button className="user-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}>
+        <span className="avatar">{(email || '?')[0].toUpperCase()}</span><Chevron />
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          <div className="menu-head"><span className="muted small">Signed in as</span><b>{email}</b></div>
+          <button role="menuitem" onClick={onLogout}>Log out</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AppShell() {
   const { user, logout } = useAuth();
-  const initial = (user?.email || '?')[0].toUpperCase();
-
   const orgs = useQuery({ queryKey: ['organizations'], queryFn: () => api.get('/organizations') });
   const mine = useQuery({ queryKey: ['reviews-mine'], queryFn: () => api.get('/reviews/mine') });
   const orgList = orgs.data?.organizations || [];
@@ -29,50 +73,27 @@ export default function AppShell() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <Link to="/" className="brand">
-          <div className="mark">U</div>
-          <strong>UNDERNET</strong>
-        </Link>
+      <header className="topbar">
+        <div className="topbar-in">
+          <Link to="/" className="brand" title="UNDERNET">
+            <div className="mark">U</div>
+            <strong>UNDERNET</strong>
+          </Link>
 
-        <div className="side-sec">
-          <div className="nav-label">Workspace</div>
-          <nav className="nav">
-            <NavLink to="/organizations" end><BuildingIcon /> All organizations</NavLink>
+          <nav className="topnav" aria-label="Primary">
+            <NavLink to="/organizations" end className="nav-btn">Organizations</NavLink>
+            <OrgMenu orgs={orgList} loading={orgs.isLoading} />
           </nav>
-        </div>
 
-        <div className="side-sec side-orgs">
-          <div className="nav-label">Your organizations</div>
-          <nav className="nav">
-            {orgs.isLoading && <div className="side-note">Loading…</div>}
-            {!orgs.isLoading && orgList.length === 0 && <div className="side-note">None yet</div>}
-            {orgList.map((o) => (
-              <NavLink key={o.id} to={`/organizations/${o.id}`} className="org-link">
-                <span className="org-dot" style={{ background: `${hue(o.name)}22`, color: hue(o.name), borderColor: `${hue(o.name)}55` }}>
-                  {(o.name || '?')[0].toUpperCase()}
-                </span>
-                <span className="org-name">{o.name}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="side-card">
-            <div className="side-card-row"><CheckIcon /><span>{waiting === 0 ? 'No reviews waiting' : `${waiting} review${waiting === 1 ? '' : 's'} waiting for you`}</span></div>
-            <div className="side-card-row dim"><kbd>{modKey}</kbd><span>Search inside a case</span></div>
-          </div>
-          <div className="profile">
-            <div className="avatar">{initial}</div>
-            <div className="profile-text">
-              <b>{user?.email}</b>
-              <button className="text-link" onClick={logout}>Log out</button>
-            </div>
+          <div className="topbar-right">
+            <span className={`pill ${waiting > 0 ? 'warn' : ''}`} title="Reviews assigned to you">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></svg>
+              {waiting === 0 ? 'No reviews waiting' : `${waiting} review${waiting === 1 ? '' : 's'} waiting`}
+            </span>
+            <UserMenu email={user?.email} onLogout={logout} />
           </div>
         </div>
-      </aside>
-
+      </header>
       <main>
         <Outlet />
       </main>

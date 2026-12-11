@@ -1,3 +1,7 @@
+import Loader from '../components/Spinner';
+import EmptyState from '../components/EmptyState';
+import Breadcrumbs from '../components/Breadcrumbs';
+import CountUp from '../components/CountUp';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -43,7 +47,7 @@ export default function OrganizationPage() {
     <>
       <header className="page-head">
         <div>
-          <div className="breadcrumb"><Link to="/organizations">Organizations</Link> / <b>{org.data?.organization?.name || '…'}</b></div>
+          <Breadcrumbs items={[{ label: 'Organizations', to: '/organizations' }, { label: org.data?.organization?.name || '…' }]} />
           <h1>{org.data?.organization?.name || 'Organization'}</h1>
         </div>
       </header>
@@ -58,7 +62,7 @@ export default function OrganizationPage() {
           ].map(([label, num, foot]) => (
             <div key={label} className="stat">
               <div className="stat-top">{label}</div>
-              <div className="stat-num">{num ?? 0}</div>
+              <div className="stat-num"><CountUp value={num ?? 0} /></div>
               <div className="stat-foot">{foot}</div>
             </div>
           ))}
@@ -80,10 +84,10 @@ export default function OrganizationPage() {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Investigations</h2></div>
-        {invs.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {invs.isLoading && <Loader />}
         {invs.error && <div className="error pad">{invs.error.message}</div>}
         {!invs.isLoading && !invs.error && investigations.length === 0 && (
-          <div className="pad empty">No investigations you can access yet.</div>
+          <EmptyState icon="folder" title="No investigations yet" text="Investigations you create or are invited to will appear here." />
         )}
         <div className="list">
           {investigations.map((i) => (

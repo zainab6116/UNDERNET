@@ -1,3 +1,4 @@
+import Loader from '../Spinner';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -74,7 +75,7 @@ export default function EvidenceInspector({ investigationId, evidence: ev, sourc
 
           <div className="d-sec">
             <div className="eyebrow">Files · {files.length}</div>
-            {versions.isLoading && <span className="muted small">Loading…</span>}
+            {versions.isLoading && <Loader inline />}
             {!versions.isLoading && files.length === 0 && <span className="muted">No file uploaded.</span>}
             {files.map((v) => (
               <div key={v.id} className="d-file">

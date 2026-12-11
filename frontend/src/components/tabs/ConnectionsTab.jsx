@@ -1,3 +1,5 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -64,9 +66,9 @@ export default function ConnectionsTab({ investigationId, canContribute }) {
             <div><h2>Connections</h2><p className="muted small">Solid = evidence attached · dashed = suspected, not established</p></div>
             <span className="tag">{nodes.length}</span>
           </div>
-          {g.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+          {g.isLoading && <Loader />}
           {g.error && <div className="error pad">{g.error.message}</div>}
-          {!g.isLoading && !g.error && nodes.length === 0 && <div className="pad empty">No entities yet. Add the first one below.</div>}
+          {!g.isLoading && !g.error && nodes.length === 0 && <EmptyState icon="link" tone="info" title="No entities yet" text="Add people, organizations or places, then link them together." actionLabel={canContribute ? 'Add the first entity' : undefined} />}
           {nodes.length > 0 && (
             <div className="graph">
               <svg viewBox="0 0 600 340">

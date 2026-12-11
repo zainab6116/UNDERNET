@@ -1,3 +1,5 @@
+import Loader from '../components/Spinner';
+import EmptyState from '../components/EmptyState';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -48,10 +50,10 @@ export default function OrganizationsPage() {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Your organizations</h2></div>
-        {isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {isLoading && <Loader />}
         {error && <div className="error pad">{error.message}</div>}
         {!isLoading && !error && orgs.length === 0 && (
-          <div className="pad empty">No organizations yet. Create your first one above.</div>
+          <EmptyState icon="building" title="No organizations yet" text="Each organization has its own private investigations and team." actionLabel="Create your first organization" />
         )}
         <div className="list">
           {orgs.map((o) => (

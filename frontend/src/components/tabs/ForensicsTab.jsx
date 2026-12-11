@@ -1,3 +1,7 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import ActivityFeed from '../ActivityFeed';
+import { IconBadge } from '../IconBadge';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -20,7 +24,7 @@ function Replay({ investigationId }) {
         <div><h2>Case replay</h2><p className="muted small">Every action on this case, oldest first. Drag to see the case as it was.</p></div>
         <span className="tag">{shown} of {events.length}</span>
       </div>
-      {q.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+      {q.isLoading && <Loader />}
       {q.error && <div className="error pad">{q.error.message}</div>}
       {events.length > 0 && (
         <div className="pad">
@@ -30,18 +34,8 @@ function Replay({ investigationId }) {
           </div>
         </div>
       )}
-      {!q.isLoading && events.length === 0 && <div className="pad empty">No recorded activity yet.</div>}
-      <div className="list">
-        {visible.map((e, i) => (
-          <div key={i} className="row" style={{ opacity: i === visible.length - 1 ? 1 : 0.8 }}>
-            <div>
-              <div className="row-title">{nice(e.event_type)}</div>
-              <div className="row-meta">{e.actor_label}{e.details?.title ? ` · ${e.details.title}` : ''}</div>
-            </div>
-            <span className="muted small">{dt(e.created_at)}</span>
-          </div>
-        ))}
-      </div>
+      {!q.isLoading && events.length === 0 && <EmptyState icon="clock" title="No recorded activity yet" text="Every change to this case is logged here." />}
+      <ActivityFeed rows={visible} fmt={dt} />
     </div>
   );
 }
@@ -56,15 +50,18 @@ function Duplicates({ investigationId, onGo }) {
         <div><h2>Possible duplicates</h2><p className="muted small">Suggestions only. Nothing is merged or changed.</p></div>
         <span className="tag">{pairs.length}</span>
       </div>
-      {q.isLoading && <div className="pad muted">Checking…</div>}
+      {q.isLoading && <Loader label="Checking" />}
       {q.error && <div className="error pad">{q.error.message}</div>}
-      {!q.isLoading && pairs.length === 0 && <div className="pad empty">No likely duplicates found among your entities.</div>}
+      {!q.isLoading && pairs.length === 0 && <EmptyState icon="check" tone="ok" title="No likely duplicates" text="Nothing in your entities looks like the same thing entered twice." />}
       <div className="list">
         {pairs.map((p, i) => (
           <div key={i} className="row">
-            <div>
-              <div className="row-title">{p.a.name} <span className="muted">≈</span> {p.b.name}</div>
-              <div className="row-meta">{nice(p.type)} · {p.reason}</div>
+            <div className="row-lead">
+              <IconBadge name="warn" tone="warn" />
+              <div>
+                <div className="row-title">{p.a.name} <span className="muted">≈</span> {p.b.name}</div>
+                <div className="row-meta">{nice(p.type)} · {p.reason}</div>
+              </div>
             </div>
             <button className="quiet-btn" onClick={() => onGo('connections')}>Review in Connections</button>
           </div>

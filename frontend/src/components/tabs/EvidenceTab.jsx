@@ -1,3 +1,7 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import ListToolbar from '../ListToolbar';
+import { IconBadge } from '../IconBadge';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -24,7 +28,7 @@ function Versions({ investigationId, evidence, canContribute }) {
   const list = versions.data?.versions || [];
   return (
     <div className="versions">
-      {versions.isLoading && <div className="muted small">Loading files…</div>}
+      {versions.isLoading && <Loader inline label="Loading files" />}
       {versions.error && <div className="error">{versions.error.message}</div>}
       {!versions.isLoading && list.length === 0 && <div className="muted small">No files uploaded yet.</div>}
       {list.map((v) => (
@@ -54,6 +58,8 @@ function Versions({ investigationId, evidence, canContribute }) {
 export default function EvidenceTab({ investigationId, canContribute }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(EMPTY);
+  const [q, setQ] = useState('');
+  const [view, setView] = useState('all');
   const [open, setOpen] = useState(null);
   const [inspect, setInspect] = useState(null);
   const key = ['evidence', investigationId];
@@ -78,7 +84,13 @@ export default function EvidenceTab({ investigationId, canContribute }) {
     create.mutate(body);
   };
 
-  const items = evidence.data?.evidence || [];
+  const all = evidence.data?.evidence || [];
+  const isArchived = (e) => !!(e.archived_at || e.status === 'archived');
+  const nArchived = all.filter(isArchived).length;
+  const needle = q.trim().toLowerCase();
+  const activeView = nArchived === 0 ? 'all' : view;
+  const items = all.filter((e) => (activeView === 'all' || (activeView === 'archived') === isArchived(e))
+    && (!needle || [e.title, e.description].filter(Boolean).join(' ').toLowerCase().includes(needle)));
   const sourceName = (id) => (sources.data?.sources || []).find((s) => s.id === id)?.title;
 
   return (
@@ -108,15 +120,22 @@ export default function EvidenceTab({ investigationId, canContribute }) {
       )}
 
       <div className="panel" style={{ marginTop: 17 }}>
-        <div className="panel-head"><h2>Evidence library</h2><span className="tag">{items.length}</span></div>
-        {evidence.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        <div className="panel-head"><h2>Evidence library</h2><span className="tag">{all.length}</span></div>
+        {evidence.isLoading && <Loader />}
         {evidence.error && <div className="error pad">{evidence.error.message}</div>}
         {archive.error && <div className="error pad">{archive.error.message}</div>}
-        {!evidence.isLoading && !evidence.error && items.length === 0 && <div className="pad empty">No evidence yet. Add a record, then attach files to it.</div>}
+        {!evidence.isLoading && !evidence.error && items.length === 0 && <EmptyState icon="doc" tone="warn" title="No evidence yet" text="Add a record, then attach files to it. Each item stays linked to its source." actionLabel={canContribute ? 'Add evidence' : undefined} />}
+        {all.length > 0 && (
+          <ListToolbar query={q} onQuery={setQ} placeholder="Search evidence" active={activeView} onFilter={setView}
+            filters={nArchived === 0 ? [] : [{ id: 'all', label: 'All', count: all.length }, { id: 'active', label: 'Active', count: all.length - nArchived }, { id: 'archived', label: 'Archived', count: nArchived }]} />
+        )}
+        {all.length > 0 && items.length === 0 && <EmptyState icon="search" title="No matches" text="Try a different search or filter." />}
         <div className="list">
           {items.map((ev) => (
             <div key={ev.id} className="evidence-item">
               <div className="row" style={{ cursor: 'pointer' }} onClick={() => setOpen(open === ev.id ? null : ev.id)}>
+                <div className="row-lead">
+                <IconBadge name="doc" tone={ev.archived_at || ev.status === 'archived' ? 'neutral' : 'warn'} />
                 <div style={{ minWidth: 0 }}>
                   <div className="row-title">{ev.title}</div>
                   <div className="row-meta">
@@ -124,10 +143,11 @@ export default function EvidenceTab({ investigationId, canContribute }) {
                     {ev.source_id && sourceName(ev.source_id) ? ` · Source: ${sourceName(ev.source_id)}` : ''}
                   </div>
                 </div>
+                </div>
                 <div className="row-actions">
                   <button className="text-link" onClick={(e) => { e.stopPropagation(); setInspect(ev); }}>Inspect</button>
                   {(ev.archived_at || ev.status === 'archived') && <span className="tag">archived</span>}
-                  <span className="muted small">{open === ev.id ? '▾' : '▸'}</span>
+                  <svg className={`chev ${open === ev.id ? 'open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                 </div>
               </div>
               {open === ev.id && (

@@ -1,3 +1,9 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import ListToolbar from '../ListToolbar';
+import { IconBadge } from '../IconBadge';
+
+const srcIcon = (t = '') => /web|url|site|online|social/i.test(t) ? 'globe' : /person|witness|interview|human/i.test(t) ? 'person' : /doc|report|pdf|paper|record|filing/i.test(t) ? 'doc' : /data|database/i.test(t) ? 'db' : 'link';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -8,6 +14,8 @@ const EMPTY = { title: '', sourceType: 'website', url: '', publisher: '', publis
 export default function SourcesTab({ investigationId, canContribute }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(EMPTY);
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('all');
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const { data, isLoading, error } = useQuery({
@@ -34,6 +42,10 @@ export default function SourcesTab({ investigationId, canContribute }) {
   };
 
   const sources = data?.sources || [];
+  const types = [...new Set(sources.map((s) => s.source_type).filter(Boolean))];
+  const needle = q.trim().toLowerCase();
+  const shown = sources.filter((s) => (type === 'all' || s.source_type === type)
+    && (!needle || [s.title, s.publisher, s.notes, s.url].filter(Boolean).join(' ').toLowerCase().includes(needle)));
 
   return (
     <>
@@ -71,12 +83,19 @@ export default function SourcesTab({ investigationId, canContribute }) {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Source registry</h2><span className="tag">{sources.length}</span></div>
-        {isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {isLoading && <Loader />}
         {error && <div className="error pad">{error.message}</div>}
-        {!isLoading && !error && sources.length === 0 && <div className="pad empty">No sources yet.</div>}
+        {!isLoading && !error && sources.length === 0 && <EmptyState icon="db" tone="info" title="No sources yet" text="Record where your information came from, so every claim can be traced back to it." actionLabel={canContribute ? 'Add a source' : undefined} />}
+        {sources.length > 0 && (
+          <ListToolbar query={q} onQuery={setQ} placeholder="Search sources" active={type} onFilter={setType}
+            filters={[{ id: 'all', label: 'All', count: sources.length }, ...types.map((t) => ({ id: t, label: t, count: sources.filter((s) => s.source_type === t).length }))]} />
+        )}
+        {sources.length > 0 && shown.length === 0 && <EmptyState icon="search" title="No matches" text="Try a different search or filter." />}
         <div className="list">
-          {sources.map((s) => (
+          {shown.map((s) => (
             <div key={s.id} className="row">
+              <div className="row-lead">
+                <IconBadge name={srcIcon(s.source_type)} tone="info" />
               <div style={{ minWidth: 0 }}>
                 <div className="row-title">
                   {s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}
@@ -86,6 +105,7 @@ export default function SourcesTab({ investigationId, canContribute }) {
                     .filter(Boolean).join(' · ') || 'No publisher or date'}
                 </div>
                 {s.notes && <div className="row-meta">{s.notes}</div>}
+              </div>
               </div>
               <span className="tag">{s.source_type}</span>
             </div>

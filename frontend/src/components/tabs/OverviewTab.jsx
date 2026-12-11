@@ -1,15 +1,10 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import AiBrief from './AiBrief';
+import ActivityFeed from '../ActivityFeed';
 
-const nice = (s) => String(s).replace(/[._]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
-const ago = (d) => {
-  const m = Math.round((Date.now() - new Date(d)) / 60000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
-  if (m < 1440) return `${Math.round(m / 60)}h ago`;
-  return new Date(d).toLocaleDateString();
-};
 const GAPS = [
   { key: 'relationships', title: 'Links without evidence', tab: 'connections' },
   { key: 'events', title: 'Events without evidence', tab: 'timeline' },
@@ -30,20 +25,10 @@ export default function OverviewTab({ investigationId, access, onGo }) {
     <div className="content-grid">
       <div className="panel">
         <div className="panel-head"><div><h2>Recent activity</h2><p className="muted small">A traceable record of what changed</p></div></div>
-        {activity.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {activity.isLoading && <Loader />}
         {activity.error && <div className="error pad">{activity.error.message}</div>}
-        {!activity.isLoading && rows.length === 0 && <div className="pad empty">No activity yet.</div>}
-        <div className="list">
-          {rows.map((a, i) => (
-            <div key={i} className="row">
-              <div>
-                <div className="row-title">{nice(a.event_type)}</div>
-                <div className="row-meta">{a.actor_label}{a.details?.title ? ` · ${a.details.title}` : ''}</div>
-              </div>
-              <span className="muted small">{ago(a.created_at)}</span>
-            </div>
-          ))}
-        </div>
+        {!activity.isLoading && rows.length === 0 && <EmptyState icon="clock" title="No activity yet" text="Changes to this case, like new sources or evidence, will appear here as they happen." />}
+        <ActivityFeed rows={rows} />
       </div>
 
       <div className="right-col">
@@ -51,8 +36,8 @@ export default function OverviewTab({ investigationId, access, onGo }) {
         <div className="panel">
           <div className="panel-head"><div><h2>Gaps to close</h2><p className="muted small">Click a gap to go fix it</p></div>
             {gaps.data && <span className="tag">{g.total ?? 0}</span>}</div>
-          {gaps.isLoading && <div className="pad muted">Analysing…</div>}
-          {gaps.data && groups.length === 0 && <div className="pad muted">Nothing flagged right now.</div>}
+          {gaps.isLoading && <Loader label="Analysing" />}
+          {gaps.data && groups.length === 0 && <EmptyState icon="check" tone="ok" title="All clear" text="Nothing is flagged right now." />}
           <div className="pad">
             {groups.map((x) => (
               <div key={x.key} className="gap-group">

@@ -1,9 +1,12 @@
+import Loader from '../components/Spinner';
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { modKey, useDocumentTitle } from '../lib/ui';
 import CaseHealth from '../components/CaseHealth';
+import Breadcrumbs from '../components/Breadcrumbs';
+import TabBar from '../components/TabBar';
 import CommandBar from '../components/CommandBar';
 import OverviewTab from '../components/tabs/OverviewTab';
 import SourcesTab from '../components/tabs/SourcesTab';
@@ -53,15 +56,14 @@ export default function InvestigationPage() {
     queryFn: () => api.get(`/investigations/${investigationId}`)
   });
 
+  const orgId = data?.investigation?.organization_id;
+  const org = useQuery({ queryKey: ['organization', orgId], queryFn: () => api.get(`/organizations/${orgId}`), enabled: !!orgId });
+
   useDocumentTitle(data?.investigation?.title);
 
   if (isLoading) {
     return (
-      <div role="status" aria-label="Loading investigation">
-        <div className="skeleton sk-title" />
-        <div className="skeleton sk-line" />
-        <div className="skeleton sk-block" />
-      </div>
+      <Loader page label="Loading investigation" />
     );
   }
   if (error) return <div className="error">{error.message}</div>;
@@ -76,9 +78,11 @@ export default function InvestigationPage() {
     <>
       <header className="page-head">
         <div>
-          <div className="breadcrumb">
-            <Link to={`/organizations/${inv.organization_id}`}>← Back to organization</Link>
-          </div>
+          <Breadcrumbs items={[
+            { label: 'Organizations', to: '/organizations' },
+            { label: org.data?.organization?.name || '…', to: `/organizations/${inv.organization_id}` },
+            { label: inv.title }
+          ]} />
           <h1>{inv.title}</h1>
           <p className="muted">{inv.description || 'No description'}</p>
         </div>
@@ -92,11 +96,7 @@ export default function InvestigationPage() {
 
       <CaseHealth investigationId={investigationId} onGo={setTab} />
 
-      <div className="tabs" role="tablist" aria-label="Investigation sections">
-        {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>{t.label}</button>
-        ))}
-      </div>
+      <TabBar tabs={TABS} active={tab} onChange={setTab} />
 
       <div key={tab} className="tab-panel" role="tabpanel">
 

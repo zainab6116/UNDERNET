@@ -1,3 +1,6 @@
+import Loader from '../Spinner';
+import EmptyState from '../EmptyState';
+import { IconBadge } from '../IconBadge';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -39,12 +42,12 @@ export default function ReportsTab({ investigationId, canContribute }) {
           </form>
         )}
         {create.error && <div className="error pad">{create.error.message}</div>}
-        {list.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
-        {!list.isLoading && reports.length === 0 && <div className="pad empty">No reports yet.</div>}
+        {list.isLoading && <Loader />}
+        {!list.isLoading && reports.length === 0 && <EmptyState icon="report" title="No reports yet" text="Turn your organised material into a structured report." actionLabel={canContribute ? 'Create a report' : undefined} />}
         <div className="list">
           {reports.map((r) => (
             <div key={r.id} className="row" style={{ cursor: 'pointer' }} onClick={() => pick(r)}>
-              <div className="row-title">{r.title}</div>
+              <div className="row-lead"><IconBadge name="report" tone={r.status === 'finalized' ? 'ok' : 'warn'} /><div className="row-title">{r.title}</div></div>
               <span className={`stamp ${r.status === 'finalized' ? 'st-ok' : 'st-un'}`}>{r.status === 'finalized' ? 'FINAL' : 'DRAFT'}</span>
             </div>
           ))}

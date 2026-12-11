@@ -1,3 +1,4 @@
+import Loader from '../Spinner';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -40,7 +41,7 @@ export default function MembersTab({ investigationId, canEdit }) {
     <div className="split">
       <div className="panel">
         <div className="panel-head"><h2>Team on this investigation</h2><span className="tag">{list.length}</span></div>
-        {members.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {members.isLoading && <Loader />}
         {members.error && <div className="error pad">{members.error.message}</div>}
         {err && <div className="error pad">{err.message}</div>}
         <div className="list">
