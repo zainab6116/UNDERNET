@@ -100,9 +100,9 @@ export default function ReviewsTab({ investigationId, canContribute }) {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Review record</h2><span className="tag">{list.length}</span></div>
-        {reviews.isLoading && <div className="pad muted">Loading…</div>}
+        {reviews.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {reviews.error && <div className="error pad">{reviews.error.message}</div>}
-        {!reviews.isLoading && list.length === 0 && <div className="pad muted">No reviews yet. An approved review is a recorded human decision, not proof.</div>}
+        {!reviews.isLoading && list.length === 0 && <div className="pad empty">No reviews yet. An approved review is a recorded human decision, not proof.</div>}
         <div className="list">
           {list.map((r) => (
             <div key={r.id} className="evidence-item" style={{ padding: '12px 18px' }}>

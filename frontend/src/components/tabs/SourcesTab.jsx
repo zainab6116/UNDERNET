@@ -71,9 +71,9 @@ export default function SourcesTab({ investigationId, canContribute }) {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Source registry</h2><span className="tag">{sources.length}</span></div>
-        {isLoading && <div className="pad muted">Loading…</div>}
+        {isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {error && <div className="error pad">{error.message}</div>}
-        {!isLoading && !error && sources.length === 0 && <div className="pad muted">No sources yet.</div>}
+        {!isLoading && !error && sources.length === 0 && <div className="pad empty">No sources yet.</div>}
         <div className="list">
           {sources.map((s) => (
             <div key={s.id} className="row">

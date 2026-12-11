@@ -1,22 +1,21 @@
 {
-  "name": "backend",
+  "name": "undernet-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
+  "private": true,
+  "description": "UNDERNET API \u2014 Express + PostgreSQL",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "migrate": "node db/migrate.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "smoke": "node scripts/smoke-test.js"
+    "seed": "node scripts/seed-demo.js",
+    "smoke": "node scripts/smoke-test.js",
+    "test": "node scripts/smoke-test.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "bcrypt": "^6.0.0",

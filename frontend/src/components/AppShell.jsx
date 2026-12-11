@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
+import { modKey } from '../lib/ui';
 
 const HUES = ['#e4dfd0', '#e6b86b', '#73c9a4', '#87aef4', '#c9a0e6', '#e19a8a'];
 const hue = (s = '') => HUES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
@@ -60,7 +61,7 @@ export default function AppShell() {
         <div className="sidebar-bottom">
           <div className="side-card">
             <div className="side-card-row"><CheckIcon /><span>{waiting === 0 ? 'No reviews waiting' : `${waiting} review${waiting === 1 ? '' : 's'} waiting for you`}</span></div>
-            <div className="side-card-row dim"><kbd>Ctrl K</kbd><span>Search inside a case</span></div>
+            <div className="side-card-row dim"><kbd>{modKey}</kbd><span>Search inside a case</span></div>
           </div>
           <div className="profile">
             <div className="avatar">{initial}</div>

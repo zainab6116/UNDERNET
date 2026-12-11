@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDocumentTitle } from '../lib/ui';
 import { api } from '../api/client';
 
 export default function OrganizationsPage() {
@@ -11,6 +12,7 @@ export default function OrganizationsPage() {
     queryKey: ['organizations'],
     queryFn: () => api.get('/organizations')
   });
+  useDocumentTitle('Organizations');
 
   const create = useMutation({
     mutationFn: (orgName) => api.post('/organizations', { name: orgName }),
@@ -46,10 +48,10 @@ export default function OrganizationsPage() {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Your organizations</h2></div>
-        {isLoading && <div className="pad muted">Loading…</div>}
+        {isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {error && <div className="error pad">{error.message}</div>}
         {!isLoading && !error && orgs.length === 0 && (
-          <div className="pad muted">No organizations yet. Create your first one above.</div>
+          <div className="pad empty">No organizations yet. Create your first one above.</div>
         )}
         <div className="list">
           {orgs.map((o) => (

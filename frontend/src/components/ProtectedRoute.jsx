@@ -5,7 +5,7 @@ export default function ProtectedRoute() {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <div className="center-screen muted">Loading…</div>;
+  if (loading) return <div className="center-screen muted" role="status" aria-live="polite">Loading…</div>;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   return <Outlet />;
 }

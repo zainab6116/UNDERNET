@@ -109,10 +109,10 @@ export default function EvidenceTab({ investigationId, canContribute }) {
 
       <div className="panel" style={{ marginTop: 17 }}>
         <div className="panel-head"><h2>Evidence library</h2><span className="tag">{items.length}</span></div>
-        {evidence.isLoading && <div className="pad muted">Loading…</div>}
+        {evidence.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {evidence.error && <div className="error pad">{evidence.error.message}</div>}
         {archive.error && <div className="error pad">{archive.error.message}</div>}
-        {!evidence.isLoading && !evidence.error && items.length === 0 && <div className="pad muted">No evidence yet. Add a record, then attach files to it.</div>}
+        {!evidence.isLoading && !evidence.error && items.length === 0 && <div className="pad empty">No evidence yet. Add a record, then attach files to it.</div>}
         <div className="list">
           {items.map((ev) => (
             <div key={ev.id} className="evidence-item">

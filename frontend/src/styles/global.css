@@ -23,7 +23,8 @@ a:hover{text-decoration-color:var(--ivory)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ivory);outline-offset:2px;border-radius:4px}
-h1{font:600 30px/1.15 var(--serif);letter-spacing:-.4px;margin:6px 0 6px}
+h1{font:600 30px/1.15 var(--serif);letter-spacing:-.4px;margin:6px 0 6px;text-wrap:balance}
+p{text-wrap:pretty}
 .muted{color:var(--muted)} .small{font-size:12px}
 .mono{font:11px var(--mono);color:var(--muted);word-break:break-all}
 kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--dim);background:var(--s1)}
@@ -81,7 +82,9 @@ main{min-width:0;width:100%;max-width:1360px;margin:0 auto;padding:28px 36px 56p
 .list{padding:4px 10px 8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;transition:background .15s}
 .row:last-child{border-bottom:0}
-.row:hover{background:var(--s2);border-radius:var(--r-md)}
+.row{border-radius:0}
+.row:hover{background:var(--s2)}
+a.row:hover,button.row:hover{border-radius:var(--r-md);border-bottom-color:transparent}
 .row-title{font-weight:600;font-size:13px}
 .row-meta{font-size:12px;color:var(--muted);margin-top:2px}
 .row-actions{display:flex;align-items:center;gap:10px}
@@ -227,6 +230,59 @@ textarea.report{width:100%;min-height:240px;padding:12px;font:13px/1.6 var(--mon
 .cf-line{padding:4px 0;font-size:13px}
 .cf-block{padding:7px 0;border-bottom:1px solid var(--line)}
 
+/* ---------- Polish layer ---------- */
+/* Numbers line up in columns and don't jitter when they change. */
+.stat-num,.health-n,.health-total,.tag,.tl-date,.ev .dt,kbd{font-variant-numeric:tabular-nums}
+
+/* Status tags carry meaning in colour */
+.tag.status-active{color:var(--ok);border-color:#2f5a47;background:#6fcf9f14}
+.tag.status-closed,.tag.status-archived{color:var(--muted);border-style:dashed}
+.tag.status-paused,.tag.status-on_hold{color:var(--warn);border-color:#6b5632;background:#e3b56612}
+
+/* Search trigger */
+.search-btn{gap:10px;transition:border-color .15s,color .15s}
+.search-btn kbd{margin-left:18px}
+
+/* Buttons: consistent disabled + destructive states */
+.quiet-btn{transition:border-color .15s,color .15s,background .15s}
+.quiet-btn:disabled,.text-link:disabled{opacity:.5;cursor:default;pointer-events:none}
+.danger,.quiet-btn.danger{color:var(--bad);border-color:#7a4a47}
+.danger:hover{background:#e5837f14}
+input:disabled,textarea:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+input[aria-invalid="true"]{border-color:var(--bad)}
+
+/* Empty states: an invitation to act, not an error */
+.empty{margin:12px 14px 14px;padding:22px 18px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--r-md);text-wrap:balance}
+
+/* Loading skeletons replace bare "Loading…" text */
+.skeleton,.skeleton-list i{display:block;border-radius:var(--r-sm);background:linear-gradient(90deg,var(--s2) 0%,var(--s3) 50%,var(--s2) 100%) 0 0/200% 100%;animation:sk 1.3s ease-in-out infinite}
+.skeleton-list{display:flex;flex-direction:column;gap:10px}
+.skeleton-list i{height:38px}
+.skeleton-list i:nth-child(2){width:86%} .skeleton-list i:nth-child(3){width:64%}
+.sk-title{width:min(420px,70%);height:34px;margin:22px 0 12px}
+.sk-line{width:min(560px,90%);height:14px;margin-bottom:26px}
+.sk-block{height:68px;border-radius:var(--r-lg)}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* Tabs: soft edge fade when the strip scrolls on small screens */
+.tabs{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{transition:color .15s,border-color .15s}
+.tab-panel{animation:tab-in .18s ease-out}
+@keyframes tab-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Overlays open with a short, user-triggered motion */
+.cmd{animation:pop .14s ease-out}
+.drawer{animation:slide-in .2s cubic-bezier(.2,.8,.2,1)}
+.cmd-overlay,.drawer-overlay{animation:fade .14s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes slide-in{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Panels: a little more breathing room in headers */
+.panel-head h2{letter-spacing:.1px}
+.panel + .panel{margin-top:16px}
+
 /* ---------- Responsive ---------- */
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.content-grid,.split{grid-template-columns:1fr}}
 @media(max-width:860px){
@@ -257,3 +313,5 @@ textarea.report{width:100%;min-height:240px;padding:12px;font:13px/1.6 var(--mon
   h1,h2,h3,.row-title,.cf-line{color:#000}
   .stamp{color:#000!important} a{color:#000}
 }
+
+.text-link.danger{color:var(--bad);text-decoration-color:#7a4a47}

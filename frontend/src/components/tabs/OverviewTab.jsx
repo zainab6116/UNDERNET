@@ -30,9 +30,9 @@ export default function OverviewTab({ investigationId, access, onGo }) {
     <div className="content-grid">
       <div className="panel">
         <div className="panel-head"><div><h2>Recent activity</h2><p className="muted small">A traceable record of what changed</p></div></div>
-        {activity.isLoading && <div className="pad muted">Loading…</div>}
+        {activity.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {activity.error && <div className="error pad">{activity.error.message}</div>}
-        {!activity.isLoading && rows.length === 0 && <div className="pad muted">No activity yet.</div>}
+        {!activity.isLoading && rows.length === 0 && <div className="pad empty">No activity yet.</div>}
         <div className="list">
           {rows.map((a, i) => (
             <div key={i} className="row">

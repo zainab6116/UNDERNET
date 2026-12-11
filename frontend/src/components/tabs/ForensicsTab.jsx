@@ -20,7 +20,7 @@ function Replay({ investigationId }) {
         <div><h2>Case replay</h2><p className="muted small">Every action on this case, oldest first. Drag to see the case as it was.</p></div>
         <span className="tag">{shown} of {events.length}</span>
       </div>
-      {q.isLoading && <div className="pad muted">Loading…</div>}
+      {q.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
       {q.error && <div className="error pad">{q.error.message}</div>}
       {events.length > 0 && (
         <div className="pad">
@@ -30,7 +30,7 @@ function Replay({ investigationId }) {
           </div>
         </div>
       )}
-      {!q.isLoading && events.length === 0 && <div className="pad muted">No recorded activity yet.</div>}
+      {!q.isLoading && events.length === 0 && <div className="pad empty">No recorded activity yet.</div>}
       <div className="list">
         {visible.map((e, i) => (
           <div key={i} className="row" style={{ opacity: i === visible.length - 1 ? 1 : 0.8 }}>
@@ -58,7 +58,7 @@ function Duplicates({ investigationId, onGo }) {
       </div>
       {q.isLoading && <div className="pad muted">Checking…</div>}
       {q.error && <div className="error pad">{q.error.message}</div>}
-      {!q.isLoading && pairs.length === 0 && <div className="pad muted">No likely duplicates found among your entities.</div>}
+      {!q.isLoading && pairs.length === 0 && <div className="pad empty">No likely duplicates found among your entities.</div>}
       <div className="list">
         {pairs.map((p, i) => (
           <div key={i} className="row">

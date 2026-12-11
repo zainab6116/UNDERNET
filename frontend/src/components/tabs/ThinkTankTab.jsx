@@ -18,7 +18,7 @@ function Thread({ investigationId, id, canContribute }) {
     }
   });
 
-  if (thread.isLoading) return <div className="pad muted">Loading…</div>;
+  if (thread.isLoading) return <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>;
   if (thread.error) return <div className="error pad">{thread.error.message}</div>;
   const { discussion, posts } = thread.data;
 
@@ -87,9 +87,9 @@ export default function ThinkTankTab({ investigationId, canContribute }) {
             <div><button className="primary" disabled={create.isPending}>Start discussion</button></div>
           </form>
         )}
-        {list.isLoading && <div className="pad muted">Loading…</div>}
+        {list.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {list.error && <div className="error pad">{list.error.message}</div>}
-        {!list.isLoading && items.length === 0 && <div className="pad muted">No discussions yet. Start one to share a theory with your team.</div>}
+        {!list.isLoading && items.length === 0 && <div className="pad empty">No discussions yet. Start one to share a theory with your team.</div>}
         <div className="list">
           {items.map((d) => (
             <div key={d.id} className={`row topic ${openId === d.id ? 'sel' : ''}`} style={{ cursor: 'pointer' }} onClick={() => setOpenId(d.id)}>

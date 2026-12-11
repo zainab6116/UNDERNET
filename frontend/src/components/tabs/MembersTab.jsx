@@ -40,7 +40,7 @@ export default function MembersTab({ investigationId, canEdit }) {
     <div className="split">
       <div className="panel">
         <div className="panel-head"><h2>Team on this investigation</h2><span className="tag">{list.length}</span></div>
-        {members.isLoading && <div className="pad muted">Loading…</div>}
+        {members.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
         {members.error && <div className="error pad">{members.error.message}</div>}
         {err && <div className="error pad">{err.message}</div>}
         <div className="list">
@@ -59,7 +59,7 @@ export default function MembersTab({ investigationId, canEdit }) {
                     <select className="mini-select" value={m.role} onChange={(e) => change.mutate({ userId: m.user_id, role: e.target.value })}>
                       {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
-                    <button className="text-link" onClick={() => window.confirm(`Remove ${m.email}?`) && remove.mutate(m.user_id)}>Remove</button>
+                    <button className="text-link danger" onClick={() => window.confirm(`Remove ${m.email}?`) && remove.mutate(m.user_id)}>Remove</button>
                   </>
                 ) : (
                   <span className={`tag ${m.role === 'lead' ? 'active' : ''}`}>{m.role}</span>

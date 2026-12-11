@@ -76,7 +76,7 @@ export default function TimelineTab({ investigationId, canContribute }) {
                     : <span className="stamp st-un">NO EVIDENCE CITED</span>}
                 </div>
                 {canContribute && (
-                  <button className="text-link" disabled={remove.isPending}
+                  <button className="text-link danger" disabled={remove.isPending}
                     onClick={() => window.confirm('Delete this event?') && remove.mutate(ev.id)}>Delete</button>
                 )}
               </div>

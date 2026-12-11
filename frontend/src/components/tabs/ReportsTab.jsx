@@ -39,8 +39,8 @@ export default function ReportsTab({ investigationId, canContribute }) {
           </form>
         )}
         {create.error && <div className="error pad">{create.error.message}</div>}
-        {list.isLoading && <div className="pad muted">Loading…</div>}
-        {!list.isLoading && reports.length === 0 && <div className="pad muted">No reports yet.</div>}
+        {list.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
+        {!list.isLoading && reports.length === 0 && <div className="pad empty">No reports yet.</div>}
         <div className="list">
           {reports.map((r) => (
             <div key={r.id} className="row" style={{ cursor: 'pointer' }} onClick={() => pick(r)}>

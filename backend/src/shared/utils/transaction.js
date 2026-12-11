@@ -9,7 +9,10 @@ const runTransaction = async (callback) => {
         await client.query('COMMIT');
         return result;
     } catch (error) {
-        await client.query('ROLLBACK');
+        // A failed ROLLBACK must not hide the error that caused it.
+        await client.query('ROLLBACK').catch((rollbackError) => {
+            console.error('Rollback failed:', rollbackError.message);
+        });
         throw error;
     } finally {
         client.release();

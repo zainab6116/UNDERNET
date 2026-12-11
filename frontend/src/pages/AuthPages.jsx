@@ -37,15 +37,16 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/organizations" replace />;
+  const redirectTo = location.state?.from?.pathname || '/organizations';
+  if (user) return <Navigate to={redirectTo} replace />;
 
   const submit = async (e) => {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
-      await login(email, password);
-      navigate(location.state?.from?.pathname || '/organizations', { replace: true });
+      await login(email.trim(), password);
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import VersionActions from './VersionActions';
@@ -30,6 +30,14 @@ export default function EvidenceInspector({ investigationId, evidence: ev, sourc
   const nameOf = (id) => nodes.find((n) => n.id === id)?.name || '…';
   const links = (graph.data?.graph?.edges || []).filter((e) => (e.evidence || []).some((x) => x.id === ev.id));
   const cite = `[EV-${ev.id.slice(0, 8)}]`;
+  const [copied, setCopied] = useState(false);
+  const copyCite = async () => {
+    try {
+      await navigator.clipboard.writeText(cite);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch { /* clipboard blocked; the tag is visible to copy by hand */ }
+  };
   const approved = myReviews.some((r) => r.status === 'approved');
 
   return (
@@ -46,7 +54,7 @@ export default function EvidenceInspector({ investigationId, evidence: ev, sourc
         <div className="drawer-body">
           <div className="d-row">
             <span className={`stamp ${approved ? 'st-ok' : 'st-un'}`}>{approved ? 'APPROVED BY REVIEWER' : 'NOT APPROVED'}</span>
-            <button className="text-link" onClick={() => navigator.clipboard?.writeText(cite)} title="Copy citation tag for reports">Copy citation {cite}</button>
+            <button className="text-link" onClick={copyCite} title="Copy citation tag for reports" aria-live="polite">{copied ? `Copied ${cite}` : `Copy citation ${cite}`}</button>
           </div>
 
           <div className="d-sec">

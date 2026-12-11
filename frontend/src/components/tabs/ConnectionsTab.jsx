@@ -64,9 +64,9 @@ export default function ConnectionsTab({ investigationId, canContribute }) {
             <div><h2>Connections</h2><p className="muted small">Solid = evidence attached · dashed = suspected, not established</p></div>
             <span className="tag">{nodes.length}</span>
           </div>
-          {g.isLoading && <div className="pad muted">Loading…</div>}
+          {g.isLoading && <div className="pad skeleton-list" role="status" aria-label="Loading"><i /><i /><i /></div>}
           {g.error && <div className="error pad">{g.error.message}</div>}
-          {!g.isLoading && !g.error && nodes.length === 0 && <div className="pad muted">No entities yet. Add the first one below.</div>}
+          {!g.isLoading && !g.error && nodes.length === 0 && <div className="pad empty">No entities yet. Add the first one below.</div>}
           {nodes.length > 0 && (
             <div className="graph">
               <svg viewBox="0 0 600 340">
