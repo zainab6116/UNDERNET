@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDocumentTitle } from '../lib/ui';
 import { api } from '../api/client';
+import OrgMembers from '../components/OrgMembers';
 
 export default function OrganizationPage() {
   const { orgId } = useParams();
@@ -96,6 +97,8 @@ export default function OrganizationPage() {
           ))}
         </div>
       </div>
+
+      <OrgMembers orgId={orgId} myRole={org.data?.organization?.role} />
     </>
   );
 }
